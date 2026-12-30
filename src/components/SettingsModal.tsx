@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Download, Target, Upload, X } from 'lucide-react';
 import type { CycleTrackingConfig, UILevel } from '../types';
 import { createBackupPayload, mergeBackupPayload, type BackupPayload } from '../utils/storage';
+import { NumericInput } from './NumericInput';
 
 interface SettingsModalProps {
   open: boolean;
@@ -165,16 +166,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </label>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--text-caption)' }}>
                   <span style={{ color: 'var(--text-secondary)' }}>平均週期（天）</span>
-                  <input
-                    type="number"
+                  <NumericInput
+                    allowDecimal={false}
                     min={20}
                     max={45}
                     className="field-input tabular-nums"
                     value={cycleConfig.cycleLength}
-                    onChange={(e) =>
+                    onChange={(num) =>
                       onChangeCycleConfig({
                         ...cycleConfig,
-                        cycleLength: Math.max(20, Math.min(45, Number(e.target.value) || 28)),
+                        cycleLength: num,
                       })
                     }
                   />

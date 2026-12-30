@@ -5,6 +5,7 @@ import {
   TAG_META_MAP,
   type DailyGoals,
 } from '../types';
+import { NumericInput } from './NumericInput';
 
 interface DailyGoalsModalProps {
   open: boolean;
@@ -121,17 +122,15 @@ export const DailyGoalsModal: React.FC<DailyGoalsModalProps> = ({
                     >
                       −
                     </button>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      step={0.25}
+                    <NumericInput
                       min={0}
                       className="stepper-input tabular-nums"
+                      aria-label={`${f.label}每日目標份數`}
                       value={draft[f.key]}
-                      onChange={(e) =>
+                      onChange={(num) =>
                         setDraft((prev) => ({
                           ...prev,
-                          [f.key]: Math.max(0, Number(e.target.value) || 0),
+                          [f.key]: num,
                         }))
                       }
                     />

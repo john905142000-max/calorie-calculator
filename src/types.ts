@@ -135,6 +135,14 @@ export interface FoodItemEntry {
   refWeightUnit?: 'g' | 'ml';
   rangeHint?: string; // e.g., when VIP table specifies "30-50"
   manualOverride?: boolean; // true if user manually adjusted stepper after gram conversion
+  photoIndex?: number; // 0-based index into MealRecord.photos (defaults to 0)
+}
+
+export interface GeneratedCard {
+  id: string;
+  label: string;
+  dataUrl: string;
+  filename: string;
 }
 
 export interface MealRecord {

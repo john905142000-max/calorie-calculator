@@ -19,6 +19,7 @@ import {
   mapVipToTag,
   parseVipWeight,
 } from '../utils/calculations';
+import { NumericInput } from './NumericInput';
 
 interface DailyLedgerProps {
   variant: 'desktop' | 'mobile';
@@ -259,28 +260,22 @@ export const DailyLedger: React.FC<DailyLedgerProps> = ({
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 'var(--text-micro)' }}>
           <span style={{ color: 'var(--text-secondary)' }}>實際重量 ({qcUnit})</span>
-          <input
-            type="number"
-            inputMode="decimal"
+          <NumericInput
             min={0}
-            step={5}
             className="field-input tabular-nums"
             style={{ minHeight: 40 }}
             value={qcGrams}
-            onChange={(e) => setQcGrams(Math.max(0, Number(e.target.value) || 0))}
+            onChange={(num) => setQcGrams(num)}
           />
         </label>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 'var(--text-micro)' }}>
           <span style={{ color: 'var(--text-secondary)' }}>每份基準 ({qcUnit}/份)</span>
-          <input
-            type="number"
-            inputMode="decimal"
+          <NumericInput
             min={1}
-            step={1}
             className="field-input tabular-nums"
             style={{ minHeight: 40 }}
             value={qcRefWeight}
-            onChange={(e) => setQcRefWeight(Math.max(1, Number(e.target.value) || 1))}
+            onChange={(num) => setQcRefWeight(num)}
           />
         </label>
       </div>

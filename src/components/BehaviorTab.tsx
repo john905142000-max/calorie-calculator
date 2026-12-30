@@ -3,6 +3,7 @@ import { Plus, Trash2, X } from 'lucide-react';
 import type { BehaviorRecord, CycleTrackingConfig, MealRecord } from '../types';
 import { aggregateMealTotals, formatPortion, getCyclePhaseLabel, getTodayStr } from '../utils/calculations';
 import { getLastProteinGrams, setLastProteinGrams } from '../utils/storage';
+import { NumericInput } from './NumericInput';
 
 interface BehaviorTabProps {
   meals: MealRecord[];
@@ -210,15 +211,13 @@ export const BehaviorTab: React.FC<BehaviorTabProps> = ({
           ))}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <input
-            type="number"
-            inputMode="decimal"
+          <NumericInput
+            allowDecimal={false}
             min={0}
-            step={50}
             className="field-input tabular-nums"
             placeholder="自訂毫升數"
-            value={form.waterMl || ''}
-            onChange={(e) => setForm((p) => ({ ...p, waterMl: Math.max(0, Number(e.target.value) || 0) }))}
+            value={form.waterMl}
+            onChange={(num) => setForm((p) => ({ ...p, waterMl: num }))}
           />
           <span style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary)' }}>ml</span>
         </div>
@@ -257,13 +256,11 @@ export const BehaviorTab: React.FC<BehaviorTabProps> = ({
             {form.highProteinCups.map((cup, idx) => (
               <div key={cup.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ fontSize: 'var(--text-caption)', width: 52 }}>第 {idx + 1} 杯</span>
-                <input
-                  type="number"
+                <NumericInput
                   min={0}
                   className="field-input tabular-nums"
                   value={cup.grams}
-                  onChange={(e) => {
-                    const g = Math.max(0, Number(e.target.value) || 0);
+                  onChange={(g) => {
                     setLastProteinGrams(g);
                     setForm((p) => ({
                       ...p,
@@ -364,17 +361,17 @@ export const BehaviorTab: React.FC<BehaviorTabProps> = ({
             {form.exercises.map((ex) => (
               <div key={ex.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ flex: 1, fontSize: 'var(--text-caption)', fontWeight: 600 }}>{ex.name}</span>
-                <input
-                  type="number"
+                <NumericInput
+                  allowDecimal={false}
                   min={1}
                   className="field-input tabular-nums"
                   style={{ width: 84, minHeight: 36 }}
                   value={ex.minutes}
-                  onChange={(e) =>
+                  onChange={(num) =>
                     setForm((p) => ({
                       ...p,
                       exercises: p.exercises.map((x) =>
-                        x.id === ex.id ? { ...x, minutes: Math.max(1, Number(e.target.value) || 0) } : x
+                        x.id === ex.id ? { ...x, minutes: num } : x
                       ),
                     }))
                   }
@@ -393,6 +390,7 @@ export const BehaviorTab: React.FC<BehaviorTabProps> = ({
               <button
                 type="button"
                 className="btn-secondary"
+                style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
                 onClick={() => {
                   const t = newExercise.trim();
                   if (!t) return;
@@ -415,19 +413,13 @@ export const BehaviorTab: React.FC<BehaviorTabProps> = ({
       <section className="paper-card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ fontWeight: 600 }}>走路步數</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <input
-            type="number"
-            inputMode="numeric"
+          <NumericInput
+            allowDecimal={false}
             min={0}
             className="field-input tabular-nums"
             placeholder="例如：8000"
-            value={form.steps ?? ''}
-            onChange={(e) =>
-              setForm((p) => ({
-                ...p,
-                steps: e.target.value === '' ? null : Math.max(0, Number(e.target.value) || 0),
-              }))
-            }
+            value={form.steps}
+            onNullableChange={(num) => setForm((p) => ({ ...p, steps: num }))}
           />
           <span style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary)' }}>步</span>
         </div>
@@ -462,8 +454,8 @@ export const BehaviorTab: React.FC<BehaviorTabProps> = ({
             </button>
           ))}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: 8 }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--text-micro)' }}>
+        <div className="sleep-meta-grid">
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--text-micro)', minWidth: 0 }}>
             <span>就寢時間</span>
             <input
               type="time"
@@ -472,7 +464,7 @@ export const BehaviorTab: React.FC<BehaviorTabProps> = ({
               onChange={(e) => setForm((p) => ({ ...p, bedtime: e.target.value }))}
             />
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--text-micro)' }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--text-micro)', minWidth: 0 }}>
             <span>睡眠備註</span>
             <input
               type="text"
@@ -592,6 +584,7 @@ export const BehaviorTab: React.FC<BehaviorTabProps> = ({
           <button
             type="button"
             className="btn-secondary"
+            style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
             onClick={() => {
               const t = newSupplement.trim();
               if (!t) return;

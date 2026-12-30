@@ -687,6 +687,9 @@ body {
 .field-select,
 .field-textarea {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   min-height: 44px;
   padding: 9px 12px;
   border-radius: 8px;
@@ -697,6 +700,22 @@ body {
   font-size: var(--text-body);
   outline: none;
   transition: border-color 0.15s ease;
+}
+
+.sleep-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.sleep-meta-grid > label {
+  min-width: 0;
+}
+
+@media (min-width: 560px) {
+  .sleep-meta-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
 }
 
 .field-input:focus,

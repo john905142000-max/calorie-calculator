@@ -10,6 +10,7 @@ import {
   getWeekRange,
   shiftDateStr,
 } from '../utils/calculations';
+import { computeNutrientsForItems, getItemsForPhoto } from '../utils/nutrition';
 
 interface HistoryTabProps {
   meals: MealRecord[];
@@ -228,6 +229,95 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
                       </span>
                     )}
                   </div>
+
+                  {/* Per-Photo Separate Breakdown with Nutrients */}
+                  {meal.photos.length > 0 && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
+                      {meal.photos.map((photo, pIdx) => {
+                        const pItems = getItemsForPhoto(meal.items, pIdx, meal.photos.length);
+                        const pNutrients = computeNutrientsForItems(pItems);
+                        const pTotals = aggregateMealTotals([{ ...meal, items: pItems }]);
+                        return (
+                          <div
+                            key={photo.id}
+                            style={{
+                              borderRadius: 10,
+                              border: '1px solid var(--border-hairline)',
+                              backgroundColor: 'var(--bg-inset)',
+                              overflow: 'hidden',
+                            }}
+                          >
+                            <div style={{ position: 'relative' }}>
+                              <img
+                                src={photo.dataUrl}
+                                alt={`${meal.slot} 照片 ${pIdx + 1}`}
+                                style={{
+                                  width: '100%',
+                                  maxHeight: 220,
+                                  objectFit: 'cover',
+                                  display: 'block',
+                                  filter: `brightness(${photo.brightness}%) contrast(${photo.contrast}%)`,
+                                }}
+                              />
+                              {meal.photos.length > 1 && (
+                                <span
+                                  style={{
+                                    position: 'absolute',
+                                    top: 8,
+                                    left: 8,
+                                    padding: '2px 9px',
+                                    borderRadius: 9999,
+                                    fontSize: 11,
+                                    fontWeight: 700,
+                                    backgroundColor: 'rgba(17, 24, 39, 0.75)',
+                                    color: '#FFFFFF',
+                                  }}
+                                >
+                                  照片 {pIdx + 1} / {meal.photos.length}
+                                </span>
+                              )}
+                            </div>
+                            <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                              <div style={{ fontSize: 'var(--text-caption)', fontWeight: 600 }}>
+                                {pItems.length > 0
+                                  ? pItems.map((i) => i.name || '未命名').join('、')
+                                  : '尚未指定食物'}
+                              </div>
+                              <div
+                                className="tabular-nums"
+                                style={{
+                                  display: 'flex',
+                                  flexWrap: 'wrap',
+                                  gap: 8,
+                                  fontSize: 'var(--text-micro)',
+                                  color: 'var(--text-secondary)',
+                                }}
+                              >
+                                <strong style={{ color: 'var(--accent-primary)' }}>{pNutrients.kcal} kcal</strong>
+                                <span>碳水 {pNutrients.carbsG}g</span>
+                                <span>蛋白質 {pNutrients.proteinG}g</span>
+                                <span>脂肪 {pNutrients.fatG}g</span>
+                              </div>
+                              {pItems.length > 0 && (
+                                <div className="tabular-nums" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                                  {[
+                                    pTotals.grains > 0 ? `全穀 ${formatPortion(pTotals.grains)}份` : '',
+                                    pTotals.proteinTotal > 0 ? `豆魚蛋肉 ${formatPortion(pTotals.proteinTotal)}份` : '',
+                                    pTotals.dairy > 0 ? `乳品 ${formatPortion(pTotals.dairy)}份` : '',
+                                    pTotals.vegetables > 0 ? `蔬菜 ${formatPortion(pTotals.vegetables)}份` : '',
+                                    pTotals.fruits > 0 ? `水果 ${formatPortion(pTotals.fruits)}份` : '',
+                                    pTotals.fats > 0 ? `油脂 ${formatPortion(pTotals.fats)}份` : '',
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
 
                   <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                     <button type="button" className="pill-btn" onClick={() => onEditMeal(meal)}>

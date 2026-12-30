@@ -3,6 +3,7 @@ import { BookOpen, ChevronDown, ChevronUp, Search, Utensils, X } from 'lucide-re
 import { diningItems, diningStores, TOTAL_DB_ITEMS, vipItems, vipPages } from '../data/db';
 import { TAG_META_MAP, type DiningFoodItem, type VipFoodItem } from '../types';
 import { formatPortion, mapDiningToTags, mapVipToTag, parseVipWeight, computeGramConversion, getDefaultRefWeightForTag } from '../utils/calculations';
+import { NumericInput } from './NumericInput';
 
 interface FoodLookupModalProps {
   open: boolean;
@@ -411,15 +412,12 @@ export const FoodLookupModal: React.FC<FoodLookupModalProps> = ({
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <input
-                  type="number"
-                  inputMode="decimal"
+                <NumericInput
                   min={0}
-                  step={5}
                   className="field-input tabular-nums"
                   style={{ width: 96, minHeight: 38 }}
-                  value={pendingGrams}
-                  onChange={(e) => setPendingGrams(e.target.value)}
+                  value={Number(pendingGrams) || 0}
+                  onChange={(num) => setPendingGrams(String(num))}
                 />
                 <span style={{ fontSize: 'var(--text-caption)' }}>{unitLabel}</span>
                 {conv && (

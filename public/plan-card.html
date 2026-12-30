@@ -1,0 +1,2237 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#C2410C" />
+  <title>個人減脂飲食計畫 — 圖卡產生器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      /* Editor UI (Warm Terracotta & Cream) */
+      --ed-bg: #FAF6F1;
+      --ed-surface: #FFFFFF;
+      --ed-border: #EBDED0;
+      --ed-border-strong: #D6C3B0;
+      --ed-text: #1C1917;
+      --ed-text-sec: #57534E;
+      --ed-text-muted: #78716C;
+      --ed-accent: #C2410C;
+      --ed-accent-hover: #9A3412;
+      --ed-accent-soft: #FFF7ED;
+      --ed-accent-border: #FDBA74;
+
+      /* Card Warm Wellness Palette */
+      --warm-bg: #FBF7F2;
+      --warm-card: #FFFFFF;
+      --warm-zebra: #FCF9F5;
+      --warm-slot: #F8F2EA;
+      --warm-slot-border: #E7DACB;
+      --warm-border: #EBDED0;
+      --warm-ink: #1C1917;
+      --warm-ink-sec: #57534E;
+      --warm-ink-muted: #78716C;
+      --warm-terra: #C2410C;
+      --warm-orange: #EA580C;
+      --warm-amber: #D97706;
+      --warm-amber-deep: #B45309;
+      --warm-apricot: #FFF7ED;
+      --warm-honey: #FEF3C7;
+
+      --font-sans: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      color: var(--ed-text);
+      background: #EFE6DC;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── App Shell ── */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Left Editor Panel ── */
+    .editor-panel {
+      width: 390px;
+      min-width: 340px;
+      max-width: 440px;
+      background: var(--ed-surface);
+      border-right: 1px solid var(--ed-border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      z-index: 10;
+    }
+
+    .editor-header {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--ed-border);
+      background: var(--ed-surface);
+    }
+
+    .editor-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .editor-title-row h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ed-accent-hover);
+    }
+
+    .badge-warm {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--ed-accent-soft);
+      color: var(--ed-accent);
+      border: 1px solid var(--ed-accent-border);
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--ed-border);
+      background: var(--ed-surface);
+      color: var(--ed-text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+
+    .btn:hover {
+      background: #F5EFE8;
+      border-color: var(--ed-border-strong);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--ed-accent);
+      border-color: var(--ed-accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--ed-accent-hover);
+      border-color: var(--ed-accent-hover);
+    }
+
+    .btn-secondary-warm {
+      background: var(--ed-accent-soft);
+      border-color: var(--ed-accent-border);
+      color: var(--ed-accent-hover);
+    }
+
+    .btn-secondary-warm:hover {
+      background: #FFEDD5;
+    }
+
+    .btn-danger-ghost {
+      color: #DC2626;
+      border-color: #FECACA;
+      background: #FEF2F2;
+    }
+
+    .btn-danger-ghost:hover {
+      background: #FEE2E2;
+    }
+
+    .editor-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--ed-bg);
+    }
+
+    .form-section {
+      background: var(--ed-surface);
+      border: 1px solid var(--ed-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .form-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ed-accent-hover);
+      margin: 0 0 10px 0;
+    }
+
+    details.form-section summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ed-accent-hover);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.form-section summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.form-section[open] summary {
+      margin-bottom: 10px;
+    }
+
+    .summary-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ed-text-muted);
+    }
+
+    .field-grid-3 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ed-text-sec);
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--ed-border-strong);
+      border-radius: 6px;
+      background: var(--ed-surface);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ed-text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--ed-accent);
+      box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.14);
+    }
+
+    .field-textarea {
+      resize: vertical;
+      min-height: 58px;
+      line-height: 1.45;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .matrix-table th {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ed-text-muted);
+      text-align: center;
+      padding: 0 4px 6px;
+    }
+
+    .matrix-table th:first-child {
+      text-align: left;
+    }
+
+    .matrix-table td {
+      padding: 3px 4px;
+      vertical-align: middle;
+    }
+
+    .matrix-table td:first-child {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ed-text);
+      white-space: nowrap;
+      padding-left: 0;
+    }
+
+    .matrix-input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--ed-border-strong);
+      border-radius: 6px;
+      background: var(--ed-surface);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      text-align: center;
+      color: var(--ed-text);
+      outline: none;
+    }
+
+    .matrix-input:focus {
+      border-color: var(--ed-accent);
+      box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.15);
+    }
+
+    /* ── Right Preview Area ── */
+    .preview-stage {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px;
+      background: #E8DDD0;
+    }
+
+    .preview-scale-wrapper {
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 20px 50px rgba(68, 43, 21, 0.16);
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--warm-bg);
+    }
+
+    /* ── Warm Wellness Report Card (794 x 1123 px) ── */
+    .card-page {
+      width: 794px;
+      height: 1123px;
+      background: var(--warm-bg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 30px 18px;
+      transform-origin: top left;
+      color: var(--warm-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 1. Warm Hero Banner */
+    .hero-banner {
+      position: relative;
+      border-radius: 18px;
+      background: linear-gradient(125deg, #C2410C 0%, #EA580C 58%, #F59E0B 100%);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      margin-bottom: 11px;
+      box-shadow: 0 10px 24px -8px rgba(194, 65, 12, 0.35);
+      min-height: 102px;
+    }
+
+    .hero-glow-1 {
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      top: -85px;
+      right: -35px;
+      pointer-events: none;
+    }
+
+    .hero-glow-2 {
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.09);
+      bottom: -55px;
+      right: 120px;
+      pointer-events: none;
+    }
+
+    .hero-left {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #FFEDD5;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #FFFFFF;
+      line-height: 1.15;
+    }
+
+    .hero-student-pill {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.48);
+      border-radius: 999px;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 215px;
+    }
+
+    .hero-student-label {
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFEDD5;
+      flex-shrink: 0;
+    }
+
+    .hero-student-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: #FFFFFF;
+      min-width: 104px;
+      border-bottom: 1.5px dashed rgba(255, 255, 255, 0.65);
+      padding-bottom: 2px;
+      text-align: center;
+      min-height: 30px;
+    }
+
+    /* 2. 3-Column KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 14px;
+      margin-bottom: 11px;
+    }
+
+    .kpi-card {
+      background: var(--warm-card);
+      border: 1px solid var(--warm-border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 112px;
+      box-shadow: 0 2px 8px rgba(120, 80, 40, 0.04);
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--warm-amber);
+    }
+
+    .kpi-card.kpi-tdee::before {
+      background: var(--warm-orange);
+    }
+
+    .kpi-card.kpi-target {
+      background: var(--warm-apricot);
+      border-color: #FB923C;
+    }
+
+    .kpi-card.kpi-target::before {
+      background: linear-gradient(90deg, #C2410C, #F59E0B);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 17.5px;
+      font-weight: 700;
+      color: var(--warm-ink-sec);
+    }
+
+    .kpi-target .kpi-label {
+      color: #9A3412;
+    }
+
+    .kpi-badge {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--warm-orange);
+      color: #FFFFFF;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .kpi-value {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--warm-ink);
+      line-height: 1.05;
+      min-height: 44px;
+    }
+
+    .kpi-target .kpi-value {
+      color: #9A3412;
+    }
+
+    .kpi-unit {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--warm-ink-muted);
+    }
+
+    /* 3. Dual Macro Cards */
+    .section-kicker {
+      font-size: 19px;
+      font-weight: 800;
+      color: #9A3412;
+      margin: 0 0 8px 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-kicker::before {
+      content: '';
+      width: 5px;
+      height: 18px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #EA580C, #F59E0B);
+      display: inline-block;
+    }
+
+    .macro-dual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 11px;
+    }
+
+    .macro-day-card {
+      background: var(--warm-card);
+      border: 1px solid var(--warm-border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(120, 80, 40, 0.04);
+    }
+
+    .macro-day-header {
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18.5px;
+      font-weight: 800;
+      border-bottom: 1px solid var(--warm-border);
+    }
+
+    .macro-day-header.weekday {
+      background: var(--warm-apricot);
+      color: var(--warm-terra);
+    }
+
+    .macro-day-header.carbday {
+      background: var(--warm-honey);
+      color: var(--warm-amber-deep);
+    }
+
+    .day-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--warm-terra);
+    }
+
+    .carbday .day-dot {
+      background: var(--warm-amber-deep);
+    }
+
+    .macro-boxes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      padding: 11px 13px 13px;
+    }
+
+    .macro-item-box {
+      background: #FAF5EF;
+      border: 1px solid #EDE3D8;
+      border-radius: 10px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .macro-item-name {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--warm-ink-sec);
+      margin-bottom: 4px;
+    }
+
+    .macro-item-val-wrap {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+      min-height: 34px;
+    }
+
+    .macro-item-val {
+      font-size: 29px;
+      font-weight: 800;
+      color: var(--warm-ink);
+    }
+
+    .macro-item-unit {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--warm-ink-muted);
+    }
+
+    /* 4. Six Food Groups Warm List Card */
+    .food-list-card {
+      background: var(--warm-card);
+      border: 1px solid var(--warm-border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 11px;
+      box-shadow: 0 2px 8px rgba(120, 80, 40, 0.04);
+    }
+
+    .food-list-header {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      align-items: center;
+      padding: 12px 18px;
+      background: #FDF3E7;
+      border-bottom: 1px solid var(--warm-border);
+    }
+
+    .food-list-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #9A3412;
+    }
+
+    .food-col-head {
+      text-align: center;
+      font-size: 18.5px;
+      font-weight: 800;
+      color: var(--warm-terra);
+    }
+
+    .food-list-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      align-items: center;
+      padding: 6px 18px;
+      min-height: 52px;
+      border-bottom: 1px solid #F3EAE0;
+    }
+
+    .food-list-row:nth-child(even) {
+      background: var(--warm-zebra);
+    }
+
+    .food-list-row:last-child {
+      border-bottom: none;
+    }
+
+    .food-cat-cell {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 19.5px;
+      font-weight: 700;
+      color: var(--warm-ink);
+    }
+
+    .food-color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .food-val-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .food-slot-pill {
+      min-width: 92px;
+      height: 37px;
+      background: var(--warm-slot);
+      border: 1px solid var(--warm-slot-border);
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--warm-ink);
+      padding: 0 8px;
+    }
+
+    .food-unit {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--warm-ink-muted);
+    }
+
+    /* 5. Bottom Dual Cards: Hydration + Steps */
+    .bottom-dual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .goal-card {
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 94px;
+    }
+
+    .goal-card.hydration {
+      background: linear-gradient(125deg, #FFF7ED 0%, #FFEDD5 100%);
+      border: 1.5px solid #FDBA74;
+    }
+
+    .goal-card.steps {
+      background: linear-gradient(125deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 1.5px solid #FCD34D;
+    }
+
+    .goal-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .goal-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid #FDBA74;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--warm-orange);
+      flex-shrink: 0;
+    }
+
+    .steps .goal-icon-box {
+      border-color: #FCD34D;
+      color: var(--warm-amber);
+    }
+
+    .goal-title {
+      font-size: 19.5px;
+      font-weight: 800;
+      color: var(--warm-ink);
+      white-space: nowrap;
+    }
+
+    .goal-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--warm-orange);
+      margin-top: 2px;
+    }
+
+    .steps .goal-sub {
+      color: var(--warm-amber);
+    }
+
+    .goal-right {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .goal-val-box {
+      min-width: 96px;
+      height: 48px;
+      background: #FFFFFF;
+      border: 1px solid #FDBA74;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--warm-ink);
+      padding: 0 8px;
+    }
+
+    .steps .goal-val-box {
+      border-color: #FCD34D;
+    }
+
+    .goal-unit {
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--warm-ink-sec);
+    }
+
+    /* 6. Warm Footer Note */
+    .warm-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #E7DACB;
+    }
+
+    .warm-footer-note {
+      margin: 0;
+      font-size: 15px;
+      color: var(--warm-ink-sec);
+      line-height: 1.45;
+    }
+
+    /* ── Mobile Tabs & Bottom Bar (hidden on desktop) ── */
+    .mobile-tabs {
+      display: none;
+    }
+
+    .mobile-bottom-bar {
+      display: none;
+    }
+
+    /* ── Export Preview Modal (for Mobile Save / Share) ── */
+    .export-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(28, 25, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .export-modal.open {
+      display: flex;
+    }
+
+    .export-modal-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .export-modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--ed-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .export-modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ed-accent-hover);
+      margin: 0;
+    }
+
+    .export-modal-close {
+      appearance: none;
+      border: 1px solid var(--ed-border);
+      background: var(--ed-bg);
+      color: var(--ed-text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .export-modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: #F6F0E9;
+    }
+
+    .export-modal-tip {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ed-accent-hover);
+      background: var(--ed-accent-soft);
+      border: 1px solid var(--ed-accent-border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .export-modal-img {
+      width: 100%;
+      max-height: 55vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      background: var(--warm-bg);
+    }
+
+    .export-modal-actions {
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--ed-border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #FFFFFF;
+    }
+
+    /* ── Responsive for Mobile & Tablet ── */
+    @media (max-width: 960px) {
+      html, body {
+        height: auto;
+        min-height: 100%;
+        background: var(--ed-bg);
+      }
+
+      .app-shell {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+        padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      }
+
+      .mobile-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        padding: 10px 14px;
+        background: #FFFFFF;
+        border-bottom: 1px solid var(--ed-border);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      }
+
+      .mobile-tab-btn {
+        appearance: none;
+        border: 1px solid var(--ed-border);
+        background: var(--ed-bg);
+        color: var(--ed-text-sec);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 700;
+        padding: 10px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .mobile-tab-btn.active {
+        background: var(--ed-accent);
+        border-color: var(--ed-accent);
+        color: #FFFFFF;
+      }
+
+      .editor-panel {
+        width: 100%;
+        max-width: none;
+        height: auto;
+        border-right: none;
+        border-bottom: none;
+      }
+
+      .editor-scroll {
+        overflow: visible;
+        padding: 12px 14px 20px;
+      }
+
+      /* Prevent iOS Safari auto-zoom on focus (16px+) */
+      .field-input, .field-textarea, .matrix-input {
+        font-size: 16px;
+        padding: 9px 10px;
+      }
+
+      .preview-stage {
+        padding: 14px 12px 24px;
+        overflow: visible;
+      }
+
+      .app-shell[data-mobile-tab="edit"] .preview-stage {
+        display: none;
+      }
+
+      .app-shell[data-mobile-tab="preview"] .editor-panel {
+        display: none;
+      }
+
+      .mobile-bottom-bar {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 10px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid var(--ed-border);
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+      }
+
+      .mobile-bottom-bar .btn {
+        padding: 12px 10px;
+        font-size: 14px;
+      }
+    }
+
+    /* ── Print / A4 PDF ── */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        width: 210mm;
+        height: 297mm;
+        background: #FFFFFF;
+        overflow: hidden;
+      }
+      .app-shell {
+        display: block;
+        height: auto;
+        overflow: visible;
+        padding-bottom: 0 !important;
+      }
+      .mobile-tabs, .mobile-bottom-bar, .export-modal, .editor-panel {
+        display: none !important;
+      }
+      .preview-stage {
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+        display: block !important;
+      }
+      .preview-scale-wrapper {
+        width: 210mm !important;
+        height: 297mm !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      .card-page {
+        width: 794px !important;
+        height: 1123px !important;
+        transform: scale(1) !important;
+        zoom: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell" data-mobile-tab="edit">
+    <!-- Mobile Top Tabs -->
+    <nav class="mobile-tabs" aria-label="手機版頁面切換">
+      <button type="button" class="mobile-tab-btn active" id="tabEditBtn">填寫資料</button>
+      <button type="button" class="mobile-tab-btn" id="tabPreviewBtn">預覽圖卡</button>
+    </nav>
+
+    <!-- Left Editor Panel -->
+    <aside class="editor-panel">
+      <div class="editor-header">
+        <div class="editor-title-row">
+          <h1>個人減脂飲食計畫產生器</h1>
+          <span class="badge-warm">暖色大字版</span>
+        </div>
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="btnExportPng">匯出 PNG 圖檔</button>
+          <button type="button" class="btn btn-secondary-warm" id="btnPrintPdf">列印 / 存成 PDF</button>
+          <button type="button" class="btn" id="btnFillSample">填入範例預覽</button>
+          <button type="button" class="btn btn-danger-ghost" id="btnClearAll">清空全部</button>
+        </div>
+      </div>
+
+      <div class="editor-scroll">
+        <!-- Section 1: Title & Note -->
+        <details class="form-section">
+          <summary>
+            <span>標題與底部備註</span>
+            <span class="summary-hint">點擊展開編輯</span>
+          </summary>
+          <div class="field-group">
+            <label for="inTitle">圖卡主標題</label>
+            <input type="text" id="inTitle" class="field-input" value="個人減脂飲食計畫" />
+          </div>
+          <div class="field-group">
+            <label for="inNote">底部備註文字</label>
+            <textarea id="inNote" class="field-textarea">依每日作息與體態數據動態微調，打造精準高效的個人化減脂節奏。</textarea>
+          </div>
+        </details>
+
+        <!-- Section 2: Basic Info & Calorie -->
+        <section class="form-section">
+          <h2 class="form-section-title">基本資料與熱量指標</h2>
+          <div class="field-grid-3" style="margin-bottom: 8px;">
+            <div class="field-group">
+              <label for="inStudent">學員</label>
+              <input type="text" id="inStudent" class="field-input" placeholder="姓名" value="" />
+            </div>
+            <div class="field-group">
+              <label for="inBmr">BMR</label>
+              <input type="text" inputmode="decimal" id="inBmr" class="field-input" placeholder="數值" value="" />
+            </div>
+            <div class="field-group">
+              <label for="inTdee">TDEE</label>
+              <input type="text" inputmode="decimal" id="inTdee" class="field-input" placeholder="數值" value="" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="inCalorie">目標減脂熱量（熱量赤字）</label>
+            <input type="text" inputmode="decimal" id="inCalorie" class="field-input" placeholder="例如 1550" value="" />
+          </div>
+        </section>
+
+        <!-- Section 3: Macros -->
+        <section class="form-section">
+          <h2 class="form-section-title">每日三大營養素目標（公克）</h2>
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>平日 (g)</th>
+                <th>補碳日 (g)</th>
+              </tr>
+            </thead>
+            <tbody id="macroEditorBody"></tbody>
+          </table>
+        </section>
+
+        <!-- Section 4: 6 Food Groups -->
+        <section class="form-section">
+          <h2 class="form-section-title">每日食物六大類份數分配（份）</h2>
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>類別</th>
+                <th>平日 (份)</th>
+                <th>補碳日 (份)</th>
+              </tr>
+            </thead>
+            <tbody id="foodEditorBody"></tbody>
+          </table>
+        </section>
+
+        <!-- Section 5: Hydration & Steps -->
+        <section class="form-section">
+          <h2 class="form-section-title">每日飲水與步數目標</h2>
+          <div class="field-grid-2">
+            <div class="field-group">
+              <label for="inWater">每日飲水目標 (c.c.)</label>
+              <input type="text" inputmode="decimal" id="inWater" class="field-input" placeholder="例如 2500" value="" />
+            </div>
+            <div class="field-group">
+              <label for="inSteps">每日走路步數 (步)</label>
+              <input type="text" inputmode="decimal" id="inSteps" class="field-input" placeholder="例如 8000" value="" />
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Right Live Preview -->
+    <main class="preview-stage" id="previewStage">
+      <div class="preview-scale-wrapper" id="previewWrapper">
+        <div class="card-page" id="cardPage">
+          <!-- 1. Hero Banner -->
+          <header class="hero-banner">
+            <div class="hero-glow-1" aria-hidden="true"></div>
+            <div class="hero-glow-2" aria-hidden="true"></div>
+            <div class="hero-left">
+              <div class="hero-eyebrow">PERSONALIZED NUTRITION PLAN</div>
+              <h1 class="hero-title" id="pvTitle">個人減脂飲食計畫</h1>
+            </div>
+            <div class="hero-student-pill">
+              <span class="hero-student-label">學員</span>
+              <span class="hero-student-val" id="pvStudent"></span>
+            </div>
+          </header>
+
+          <!-- 2. 3-Column KPI Cards -->
+          <section class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">基礎代謝率 BMR</span>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="pvBmr"></span>
+                <span class="kpi-unit">kcal / 日</span>
+              </div>
+            </div>
+
+            <div class="kpi-card kpi-tdee">
+              <div class="kpi-top">
+                <span class="kpi-label">每日總消耗 TDEE</span>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="pvTdee"></span>
+                <span class="kpi-unit">kcal / 日</span>
+              </div>
+            </div>
+
+            <div class="kpi-card kpi-target">
+              <div class="kpi-top">
+                <span class="kpi-label">目標減脂熱量</span>
+                <span class="kpi-badge">熱量赤字</span>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="pvCalorie"></span>
+                <span class="kpi-unit">kcal / 日</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Dual Macro Cards -->
+          <section>
+            <h2 class="section-kicker">每日三大營養素目標（公克）</h2>
+            <div class="macro-dual-grid">
+              <div class="macro-day-card">
+                <div class="macro-day-header weekday">
+                  <span class="day-dot"></span>
+                  <span>平日計畫</span>
+                </div>
+                <div class="macro-boxes" id="pvMacroWeekday"></div>
+              </div>
+              <div class="macro-day-card">
+                <div class="macro-day-header carbday">
+                  <span class="day-dot"></span>
+                  <span>補碳日計畫</span>
+                </div>
+                <div class="macro-boxes" id="pvMacroCarbday"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Six Food Groups Warm List -->
+          <section class="food-list-card">
+            <div class="food-list-header">
+              <span class="food-list-title">每日食物六大類份數分配（份）</span>
+              <span class="food-col-head">平日</span>
+              <span class="food-col-head">補碳日</span>
+            </div>
+            <div id="pvFoodList"></div>
+          </section>
+
+          <!-- 5. Bottom Dual Cards: Hydration + Steps -->
+          <section class="bottom-dual-grid">
+            <div class="goal-card hydration">
+              <div class="goal-left">
+                <div class="goal-icon-box" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="goal-title">每日建議飲水量</div>
+                  <div class="goal-sub">DAILY HYDRATION</div>
+                </div>
+              </div>
+              <div class="goal-right">
+                <div class="goal-val-box" id="pvWater"></div>
+                <span class="goal-unit">c.c.</span>
+              </div>
+            </div>
+
+            <div class="goal-card steps">
+              <div class="goal-left">
+                <div class="goal-icon-box" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"></path>
+                    <path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="goal-title">每日走路步數</div>
+                  <div class="goal-sub">DAILY STEPS GOAL</div>
+                </div>
+              </div>
+              <div class="goal-right">
+                <div class="goal-val-box" id="pvSteps"></div>
+                <span class="goal-unit">步</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. Warm Footer -->
+          <footer class="warm-footer">
+            <p class="warm-footer-note" id="pvNote">依每日作息與體態數據動態微調，打造精準高效的個人化減脂節奏。</p>
+          </footer>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Sticky Bottom Bar -->
+    <div class="mobile-bottom-bar">
+      <button type="button" class="btn btn-primary" id="btnMobileExport">匯出 / 儲存 PNG</button>
+      <button type="button" class="btn btn-secondary-warm" id="btnMobilePrint">列印 / 存 PDF</button>
+    </div>
+  </div>
+
+  <!-- Export Preview Modal (Mobile Save / Share) -->
+  <div class="export-modal" id="exportModal" role="dialog" aria-modal="true" aria-label="圖卡匯出預覽">
+    <div class="export-modal-card">
+      <div class="export-modal-head">
+        <h2 class="export-modal-title">圖卡已產生</h2>
+        <button type="button" class="export-modal-close" id="btnCloseModal">關閉</button>
+      </div>
+      <div class="export-modal-body">
+        <p class="export-modal-tip">手機可直接「長按下方圖片」儲存到相簿，或點下方按鈕分享</p>
+        <img id="exportModalImg" class="export-modal-img" alt="個人減脂飲食計畫圖卡" />
+      </div>
+      <div class="export-modal-actions">
+        <button type="button" class="btn btn-primary" id="btnModalShare">分享 / 存到相簿</button>
+        <button type="button" class="btn btn-secondary-warm" id="btnModalDownload">下載 PNG 檔案</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const MACRO_ROWS = [
+        { key: 'protein', label: '蛋白質' },
+        { key: 'fat', label: '脂肪' },
+        { key: 'carb', label: '碳水' }
+      ];
+
+      const FOOD_ROWS = [
+        { key: 'dairy', label: '乳品類', color: '#D97706' },
+        { key: 'veg', label: '蔬菜類', color: '#16A34A' },
+        { key: 'fruit', label: '水果類', color: '#E11D48' },
+        { key: 'grain', label: '全穀雜糧類', color: '#CA8A04' },
+        { key: 'proteinLow', label: '豆魚蛋肉類(低脂)', color: '#0D9488' },
+        { key: 'proteinMid', label: '豆魚蛋肉類(中脂)', color: '#EA580C' },
+        { key: 'fatNut', label: '油脂與堅果種子類', color: '#B45309' },
+        { key: 'highProtein', label: '高蛋白', color: '#9333EA' }
+      ];
+
+      const DEFAULT_TITLE = '個人減脂飲食計畫';
+      const DEFAULT_NOTE = '依每日作息與體態數據動態微調，打造精準高效的個人化減脂節奏。';
+
+      const state = {
+        title: DEFAULT_TITLE,
+        note: DEFAULT_NOTE,
+        student: '',
+        bmr: '',
+        tdee: '',
+        calorie: '',
+        water: '',
+        steps: '',
+        macros: {
+          protein: { weekday: '', carbday: '' },
+          fat: { weekday: '', carbday: '' },
+          carb: { weekday: '', carbday: '' }
+        },
+        foods: {
+          dairy: { weekday: '', carbday: '' },
+          veg: { weekday: '', carbday: '' },
+          fruit: { weekday: '', carbday: '' },
+          grain: { weekday: '', carbday: '' },
+          proteinLow: { weekday: '', carbday: '' },
+          proteinMid: { weekday: '', carbday: '' },
+          fatNut: { weekday: '', carbday: '' },
+          highProtein: { weekday: '', carbday: '' }
+        }
+      };
+
+      function initTables() {
+        const macroEditorBody = document.getElementById('macroEditorBody');
+        const pvMacroWeekday = document.getElementById('pvMacroWeekday');
+        const pvMacroCarbday = document.getElementById('pvMacroCarbday');
+
+        MACRO_ROWS.forEach((row) => {
+          const trEd = document.createElement('tr');
+          trEd.innerHTML = `
+            <td>${row.label}</td>
+            <td><input type="text" inputmode="decimal" class="matrix-input" data-group="macros" data-key="${row.key}" data-day="weekday" placeholder="—" /></td>
+            <td><input type="text" inputmode="decimal" class="matrix-input" data-group="macros" data-key="${row.key}" data-day="carbday" placeholder="—" /></td>
+          `;
+          macroEditorBody.appendChild(trEd);
+
+          const boxW = document.createElement('div');
+          boxW.className = 'macro-item-box';
+          boxW.innerHTML = `
+            <div class="macro-item-name">${row.label}</div>
+            <div class="macro-item-val-wrap">
+              <span class="macro-item-val" id="pv-macros-${row.key}-weekday"></span>
+              <span class="macro-item-unit">g</span>
+            </div>
+          `;
+          pvMacroWeekday.appendChild(boxW);
+
+          const boxC = document.createElement('div');
+          boxC.className = 'macro-item-box';
+          boxC.innerHTML = `
+            <div class="macro-item-name">${row.label}</div>
+            <div class="macro-item-val-wrap">
+              <span class="macro-item-val" id="pv-macros-${row.key}-carbday"></span>
+              <span class="macro-item-unit">g</span>
+            </div>
+          `;
+          pvMacroCarbday.appendChild(boxC);
+        });
+
+        const foodEditorBody = document.getElementById('foodEditorBody');
+        const pvFoodList = document.getElementById('pvFoodList');
+
+        FOOD_ROWS.forEach((row) => {
+          const trEd = document.createElement('tr');
+          trEd.innerHTML = `
+            <td>${row.label}</td>
+            <td><input type="text" inputmode="decimal" class="matrix-input" data-group="foods" data-key="${row.key}" data-day="weekday" placeholder="—" /></td>
+            <td><input type="text" inputmode="decimal" class="matrix-input" data-group="foods" data-key="${row.key}" data-day="carbday" placeholder="—" /></td>
+          `;
+          foodEditorBody.appendChild(trEd);
+
+          const listRow = document.createElement('div');
+          listRow.className = 'food-list-row';
+          listRow.innerHTML = `
+            <div class="food-cat-cell">
+              <span class="food-color-dot" style="background: ${row.color};"></span>
+              <span>${row.label}</span>
+            </div>
+            <div class="food-val-cell">
+              <span class="food-slot-pill" id="pv-foods-${row.key}-weekday"></span>
+              <span class="food-unit">份</span>
+            </div>
+            <div class="food-val-cell">
+              <span class="food-slot-pill" id="pv-foods-${row.key}-carbday"></span>
+              <span class="food-unit">份</span>
+            </div>
+          `;
+          pvFoodList.appendChild(listRow);
+        });
+      }
+
+      function syncInputsFromState() {
+        document.getElementById('inTitle').value = state.title;
+        document.getElementById('inNote').value = state.note;
+        document.getElementById('inStudent').value = state.student;
+        document.getElementById('inBmr').value = state.bmr;
+        document.getElementById('inTdee').value = state.tdee;
+        document.getElementById('inCalorie').value = state.calorie;
+        document.getElementById('inWater').value = state.water;
+        document.getElementById('inSteps').value = state.steps;
+
+        document.querySelectorAll('.matrix-input').forEach((inp) => {
+          const g = inp.dataset.group;
+          const k = inp.dataset.key;
+          const d = inp.dataset.day;
+          inp.value = state[g][k][d];
+        });
+      }
+
+      function renderPreview() {
+        document.getElementById('pvTitle').textContent = state.title;
+        document.getElementById('pvNote').textContent = state.note;
+        document.getElementById('pvStudent').textContent = state.student;
+        document.getElementById('pvBmr').textContent = state.bmr;
+        document.getElementById('pvTdee').textContent = state.tdee;
+        document.getElementById('pvCalorie').textContent = state.calorie;
+        document.getElementById('pvWater').textContent = state.water;
+        document.getElementById('pvSteps').textContent = state.steps;
+
+        MACRO_ROWS.forEach((r) => {
+          document.getElementById(`pv-macros-${r.key}-weekday`).textContent = state.macros[r.key].weekday;
+          document.getElementById(`pv-macros-${r.key}-carbday`).textContent = state.macros[r.key].carbday;
+        });
+
+        FOOD_ROWS.forEach((r) => {
+          document.getElementById(`pv-foods-${r.key}-weekday`).textContent = state.foods[r.key].weekday;
+          document.getElementById(`pv-foods-${r.key}-carbday`).textContent = state.foods[r.key].carbday;
+        });
+      }
+
+      function bindEvents() {
+        const mapSimple = [
+          ['inTitle', 'title'],
+          ['inNote', 'note'],
+          ['inStudent', 'student'],
+          ['inBmr', 'bmr'],
+          ['inTdee', 'tdee'],
+          ['inCalorie', 'calorie'],
+          ['inWater', 'water'],
+          ['inSteps', 'steps']
+        ];
+
+        mapSimple.forEach(([id, field]) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            state[field] = e.target.value;
+            renderPreview();
+          });
+        });
+
+        document.querySelectorAll('.matrix-input').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const g = e.target.dataset.group;
+            const k = e.target.dataset.key;
+            const d = e.target.dataset.day;
+            state[g][k][d] = e.target.value;
+            renderPreview();
+          });
+        });
+
+        document.getElementById('btnClearAll').addEventListener('click', () => {
+          state.title = DEFAULT_TITLE;
+          state.note = DEFAULT_NOTE;
+          state.student = '';
+          state.bmr = '';
+          state.tdee = '';
+          state.calorie = '';
+          state.water = '';
+          state.steps = '';
+          MACRO_ROWS.forEach((r) => {
+            state.macros[r.key] = { weekday: '', carbday: '' };
+          });
+          FOOD_ROWS.forEach((r) => {
+            state.foods[r.key] = { weekday: '', carbday: '' };
+          });
+          syncInputsFromState();
+          renderPreview();
+        });
+
+        document.getElementById('btnFillSample').addEventListener('click', () => {
+          state.student = '王小明';
+          state.bmr = '1500';
+          state.tdee = '2000';
+          state.calorie = '1550';
+          state.water = '2500';
+          state.steps = '8000';
+          state.macros = {
+            protein: { weekday: '110', carbday: '120' },
+            fat: { weekday: '50', carbday: '50' },
+            carb: { weekday: '165', carbday: '215' }
+          };
+          state.foods = {
+            dairy: { weekday: '1', carbday: '1' },
+            veg: { weekday: '4', carbday: '4' },
+            fruit: { weekday: '1', carbday: '2' },
+            grain: { weekday: '6', carbday: '9' },
+            proteinLow: { weekday: '5', carbday: '5' },
+            proteinMid: { weekday: '2', carbday: '2' },
+            fatNut: { weekday: '4', carbday: '4' },
+            highProtein: { weekday: '1', carbday: '1' }
+          };
+          syncInputsFromState();
+          renderPreview();
+        });
+
+        document.getElementById('btnPrintPdf').addEventListener('click', () => {
+          window.print();
+        });
+
+        document.getElementById('btnExportPng').addEventListener('click', exportCardPng);
+        document.getElementById('btnMobileExport').addEventListener('click', exportCardPng);
+        document.getElementById('btnMobilePrint').addEventListener('click', () => {
+          window.print();
+        });
+
+        // Mobile tabs switching
+        const appShell = document.getElementById('appShell');
+        const tabEditBtn = document.getElementById('tabEditBtn');
+        const tabPreviewBtn = document.getElementById('tabPreviewBtn');
+
+        const setMobileTab = (tab) => {
+          appShell.setAttribute('data-mobile-tab', tab);
+          tabEditBtn.classList.toggle('active', tab === 'edit');
+          tabPreviewBtn.classList.toggle('active', tab === 'preview');
+          if (tab === 'preview') {
+            requestAnimationFrame(updatePreviewScale);
+          }
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        };
+
+        tabEditBtn.addEventListener('click', () => setMobileTab('edit'));
+        tabPreviewBtn.addEventListener('click', () => setMobileTab('preview'));
+
+        // Export modal actions
+        const exportModal = document.getElementById('exportModal');
+        document.getElementById('btnCloseModal').addEventListener('click', () => {
+          exportModal.classList.remove('open');
+        });
+        exportModal.addEventListener('click', (e) => {
+          if (e.target === exportModal) exportModal.classList.remove('open');
+        });
+      }
+
+      function updatePreviewScale() {
+        const stage = document.getElementById('previewStage');
+        const wrapper = document.getElementById('previewWrapper');
+        const card = document.getElementById('cardPage');
+        if (!stage || !wrapper || !card) return;
+
+        if (window.matchMedia('print').matches) {
+          wrapper.style.width = '';
+          wrapper.style.height = '';
+          card.style.transform = '';
+          return;
+        }
+
+        const isMobile = window.innerWidth <= 960;
+        if (isMobile) {
+          const availW = Math.max(260, window.innerWidth - 24);
+          const scale = Math.min(availW / 794, 1);
+          wrapper.style.width = Math.round(794 * scale) + 'px';
+          wrapper.style.height = Math.round(1123 * scale) + 'px';
+          card.style.transform = `scale(${scale})`;
+          return;
+        }
+
+        const availW = Math.max(300, stage.clientWidth - 48);
+        const availH = Math.max(400, stage.clientHeight - 48);
+        const scale = Math.min(availW / 794, availH / 1123, 1);
+
+        wrapper.style.width = Math.round(794 * scale) + 'px';
+        wrapper.style.height = Math.round(1123 * scale) + 'px';
+        card.style.transform = `scale(${scale})`;
+      }
+
+      // ── Pure Native Canvas 2D High-Res PNG Export (1240 x 1754) ──
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const radii = typeof r === 'number'
+          ? { tl: r, tr: r, br: r, bl: r }
+          : { tl: r[0] || 0, tr: r[1] || 0, br: r[2] || 0, bl: r[3] || 0 };
+        ctx.beginPath();
+        ctx.moveTo(x + radii.tl, y);
+        ctx.lineTo(x + w - radii.tr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radii.tr);
+        ctx.lineTo(x + w, y + h - radii.br);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radii.br, y + h);
+        ctx.lineTo(x + radii.bl, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radii.bl);
+        ctx.lineTo(x, y + radii.tl);
+        ctx.quadraticCurveTo(x, y, x + radii.tl, y);
+        ctx.closePath();
+      }
+
+      async function exportCardPng() {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const W = 1240;
+        const H = 1754;
+        const S = W / 794;
+        const px = (v) => v * S;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        const fontFamily = `'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif`;
+
+        const C = {
+          bg: '#FBF7F2',
+          white: '#FFFFFF',
+          zebra: '#FCF9F5',
+          slot: '#F8F2EA',
+          slotBorder: '#E7DACB',
+          border: '#EBDED0',
+          headerBg: '#FDF3E7',
+          ink: '#1C1917',
+          inkSec: '#57534E',
+          inkMuted: '#78716C',
+          terra: '#C2410C',
+          terraDark: '#9A3412',
+          orange: '#EA580C',
+          amber: '#D97706',
+          amberDeep: '#B45309',
+          apricot: '#FFF7ED',
+          honey: '#FEF3C7'
+        };
+
+        // 0. Warm Ivory Background
+        ctx.fillStyle = C.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const padX = px(30);
+        const contentW = W - padX * 2;
+        let curY = px(22);
+
+        // 1. Warm Hero Banner
+        const heroH = px(102);
+        ctx.save();
+        roundRectPath(ctx, padX, curY, contentW, heroH, px(18));
+        const heroGrad = ctx.createLinearGradient(padX, curY, padX + contentW, curY + heroH);
+        heroGrad.addColorStop(0, '#C2410C');
+        heroGrad.addColorStop(0.58, '#EA580C');
+        heroGrad.addColorStop(1, '#F59E0B');
+        ctx.fillStyle = heroGrad;
+        ctx.fill();
+        ctx.clip();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.beginPath();
+        ctx.arc(padX + contentW - px(70), curY + px(20), px(105), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.09)';
+        ctx.beginPath();
+        ctx.arc(padX + contentW - px(185), curY + heroH - px(10), px(65), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#FFEDD5';
+        ctx.font = `700 ${px(12)}px ${fontFamily}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('PERSONALIZED NUTRITION PLAN', padX + px(24), curY + px(18));
+
+        ctx.fillStyle = C.white;
+        ctx.font = `800 ${px(40)}px ${fontFamily}`;
+        ctx.fillText(state.title || DEFAULT_TITLE, padX + px(24), curY + px(36));
+
+        // Student pill
+        const stPillW = px(215);
+        const stPillH = px(50);
+        const stPillX = padX + contentW - px(24) - stPillW;
+        const stPillY = curY + (heroH - stPillH) / 2;
+        roundRectPath(ctx, stPillX, stPillY, stPillW, stPillH, stPillH / 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.48)';
+        ctx.lineWidth = px(1.5);
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFEDD5';
+        ctx.font = `700 ${px(18)}px ${fontFamily}`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText('學員', stPillX + px(18), stPillY + stPillH / 2);
+
+        const stValX = stPillX + px(66);
+        const stValW = px(128);
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.setLineDash([px(4), px(3)]);
+        ctx.lineWidth = px(1.5);
+        ctx.beginPath();
+        ctx.moveTo(stValX, stPillY + stPillH - px(10));
+        ctx.lineTo(stValX + stValW, stPillY + stPillH - px(10));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = C.white;
+        ctx.font = `800 ${px(24)}px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(state.student || '', stValX + stValW / 2, stPillY + stPillH / 2 - px(1));
+
+        curY += heroH + px(11);
+
+        // 2. 3-Column KPI Cards
+        const gap = px(14);
+        const kpiW1 = (contentW - gap * 2) * (1 / 3.15);
+        const kpiW3 = (contentW - gap * 2) * (1.15 / 3.15);
+        const kpiH = px(112);
+
+        const drawKpiCard = (x, w, title, value, topColor, isTarget) => {
+          ctx.save();
+          roundRectPath(ctx, x, curY, w, kpiH, px(14));
+          ctx.fillStyle = isTarget ? C.apricot : C.white;
+          ctx.fill();
+          ctx.clip();
+
+          if (isTarget) {
+            const topGrad = ctx.createLinearGradient(x, curY, x + w, curY);
+            topGrad.addColorStop(0, '#C2410C');
+            topGrad.addColorStop(1, '#F59E0B');
+            ctx.fillStyle = topGrad;
+          } else {
+            ctx.fillStyle = topColor;
+          }
+          ctx.fillRect(x, curY, w, px(4));
+          ctx.restore();
+
+          roundRectPath(ctx, x, curY, w, kpiH, px(14));
+          ctx.strokeStyle = isTarget ? '#FB923C' : C.border;
+          ctx.lineWidth = px(1);
+          ctx.stroke();
+
+          ctx.fillStyle = isTarget ? C.terraDark : C.inkSec;
+          ctx.font = `700 ${px(17.5)}px ${fontFamily}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(title, x + px(16), curY + px(14));
+
+          if (isTarget) {
+            const bw = px(72);
+            const bh = px(23);
+            const bx = x + w - px(14) - bw;
+            const by = curY + px(13);
+            roundRectPath(ctx, bx, by, bw, bh, bh / 2);
+            ctx.fillStyle = C.orange;
+            ctx.fill();
+
+            ctx.fillStyle = C.white;
+            ctx.font = `700 ${px(13)}px ${fontFamily}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('熱量赤字', bx + bw / 2, by + bh / 2 + px(0.5));
+          }
+
+          ctx.fillStyle = isTarget ? C.terraDark : C.ink;
+          ctx.font = `800 ${px(42)}px ${fontFamily}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(value || '', x + px(16), curY + kpiH - px(13));
+
+          ctx.fillStyle = C.inkMuted;
+          ctx.font = `600 ${px(15)}px ${fontFamily}`;
+          ctx.textAlign = 'right';
+          ctx.fillText('kcal / 日', x + w - px(16), curY + kpiH - px(16));
+        };
+
+        drawKpiCard(padX, kpiW1, '基礎代謝率 BMR', state.bmr, C.amber, false);
+        drawKpiCard(padX + kpiW1 + gap, kpiW1, '每日總消耗 TDEE', state.tdee, C.orange, false);
+        drawKpiCard(padX + (kpiW1 + gap) * 2, kpiW3, '目標減脂熱量', state.calorie, C.terra, true);
+
+        curY += kpiH + px(11);
+
+        // 3. Dual Macro Cards
+        const barKickGrad = ctx.createLinearGradient(0, curY, 0, curY + px(18));
+        barKickGrad.addColorStop(0, '#EA580C');
+        barKickGrad.addColorStop(1, '#F59E0B');
+        ctx.fillStyle = barKickGrad;
+        roundRectPath(ctx, padX + px(2), curY + px(2), px(5), px(18), px(2.5));
+        ctx.fill();
+
+        ctx.fillStyle = C.terraDark;
+        ctx.font = `800 ${px(19)}px ${fontFamily}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('每日三大營養素目標（公克）', padX + px(15), curY);
+        curY += px(28);
+
+        const macroCardW = (contentW - gap) / 2;
+        const macroCardH = px(132);
+
+        const drawMacroDayCard = (x, title, dayKey, headerBg, headerCol, dotCol) => {
+          const headerH = px(40);
+          ctx.save();
+          roundRectPath(ctx, x, curY, macroCardW, macroCardH, px(14));
+          ctx.fillStyle = C.white;
+          ctx.fill();
+          ctx.clip();
+
+          ctx.fillStyle = headerBg;
+          ctx.fillRect(x, curY, macroCardW, headerH);
+          ctx.restore();
+
+          roundRectPath(ctx, x, curY, macroCardW, macroCardH, px(14));
+          ctx.strokeStyle = C.border;
+          ctx.lineWidth = px(1);
+          ctx.stroke();
+
+          ctx.strokeStyle = C.border;
+          ctx.beginPath();
+          ctx.moveTo(x, curY + headerH);
+          ctx.lineTo(x + macroCardW, curY + headerH);
+          ctx.stroke();
+
+          ctx.fillStyle = dotCol;
+          ctx.beginPath();
+          ctx.arc(x + px(20), curY + headerH / 2, px(4.5), 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = headerCol;
+          ctx.font = `800 ${px(18.5)}px ${fontFamily}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(title, x + px(33), curY + headerH / 2 + px(0.5));
+
+          const boxGap = px(9);
+          const boxW = (macroCardW - px(26) - boxGap * 2) / 3;
+          const boxH = px(68);
+          const boxY = curY + headerH + px(11);
+
+          MACRO_ROWS.forEach((m, idx) => {
+            const bx = x + px(13) + idx * (boxW + boxGap);
+            roundRectPath(ctx, bx, boxY, boxW, boxH, px(10));
+            ctx.fillStyle = '#FAF5EF';
+            ctx.fill();
+            ctx.strokeStyle = '#EDE3D8';
+            ctx.lineWidth = px(1);
+            ctx.stroke();
+
+            ctx.fillStyle = C.inkSec;
+            ctx.font = `700 ${px(16.5)}px ${fontFamily}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(m.label, bx + boxW / 2, boxY + px(7));
+
+            const val = state.macros[m.key][dayKey] || '';
+            ctx.fillStyle = C.ink;
+            ctx.font = `800 ${px(29)}px ${fontFamily}`;
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(val, bx + boxW / 2 - px(8), boxY + boxH - px(6));
+
+            ctx.fillStyle = C.inkMuted;
+            ctx.font = `600 ${px(15)}px ${fontFamily}`;
+            ctx.fillText('g', bx + boxW / 2 + px(28), boxY + boxH - px(9));
+          });
+        };
+
+        drawMacroDayCard(padX, '平日計畫', 'weekday', C.apricot, C.terra, C.terra);
+        drawMacroDayCard(padX + macroCardW + gap, '補碳日計畫', 'carbday', C.honey, C.amberDeep, C.amberDeep);
+
+        curY += macroCardH + px(11);
+
+        // 4. Six Food Groups Warm List
+        const foodHeaderH = px(50);
+        const foodRowH = px(52);
+        const foodTotalH = foodHeaderH + FOOD_ROWS.length * foodRowH;
+
+        ctx.save();
+        roundRectPath(ctx, padX, curY, contentW, foodTotalH, px(16));
+        ctx.fillStyle = C.white;
+        ctx.fill();
+        ctx.clip();
+
+        ctx.fillStyle = C.headerBg;
+        ctx.fillRect(padX, curY, contentW, foodHeaderH);
+
+        ctx.strokeStyle = C.border;
+        ctx.lineWidth = px(1);
+        ctx.beginPath();
+        ctx.moveTo(padX, curY + foodHeaderH);
+        ctx.lineTo(padX + contentW, curY + foodHeaderH);
+        ctx.stroke();
+
+        const col1W = contentW * (1.5 / 3.5);
+        const col2W = contentW * (1 / 3.5);
+        const col3W = contentW * (1 / 3.5);
+
+        ctx.fillStyle = C.terraDark;
+        ctx.font = `800 ${px(20)}px ${fontFamily}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('每日食物六大類份數分配（份）', padX + px(18), curY + foodHeaderH / 2 + px(0.5));
+
+        ctx.fillStyle = C.terra;
+        ctx.font = `800 ${px(18.5)}px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('平日', padX + col1W + col2W / 2, curY + foodHeaderH / 2 + px(0.5));
+        ctx.fillText('補碳日', padX + col1W + col2W + col3W / 2, curY + foodHeaderH / 2 + px(0.5));
+
+        FOOD_ROWS.forEach((f, idx) => {
+          const ry = curY + foodHeaderH + idx * foodRowH;
+          if (idx % 2 === 1) {
+            ctx.fillStyle = C.zebra;
+            ctx.fillRect(padX, ry, contentW, foodRowH);
+          }
+
+          if (idx < FOOD_ROWS.length - 1) {
+            ctx.strokeStyle = '#F3EAE0';
+            ctx.beginPath();
+            ctx.moveTo(padX, ry + foodRowH);
+            ctx.lineTo(padX + contentW, ry + foodRowH);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.arc(padX + px(24), ry + foodRowH / 2, px(6), 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = C.ink;
+          ctx.font = `700 ${px(19.5)}px ${fontFamily}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(f.label, padX + px(42), ry + foodRowH / 2 + px(0.5));
+
+          const drawSlot = (cx, val) => {
+            const sw = px(92);
+            const sh = px(37);
+            const sx = cx - sw / 2 - px(13);
+            const sy = ry + (foodRowH - sh) / 2;
+
+            roundRectPath(ctx, sx, sy, sw, sh, px(8));
+            ctx.fillStyle = C.slot;
+            ctx.fill();
+            ctx.strokeStyle = C.slotBorder;
+            ctx.lineWidth = px(1);
+            ctx.stroke();
+
+            ctx.fillStyle = C.ink;
+            ctx.font = `800 ${px(24)}px ${fontFamily}`;
+            ctx.textAlign = 'center';
+            ctx.fillText(val || '', sx + sw / 2, sy + sh / 2 + px(0.5));
+
+            ctx.fillStyle = C.inkMuted;
+            ctx.font = `600 ${px(17)}px ${fontFamily}`;
+            ctx.textAlign = 'left';
+            ctx.fillText('份', sx + sw + px(7), sy + sh / 2 + px(0.5));
+          };
+
+          drawSlot(padX + col1W + col2W / 2, state.foods[f.key].weekday);
+          drawSlot(padX + col1W + col2W + col3W / 2, state.foods[f.key].carbday);
+        });
+
+        ctx.restore();
+
+        roundRectPath(ctx, padX, curY, contentW, foodTotalH, px(16));
+        ctx.strokeStyle = C.border;
+        ctx.lineWidth = px(1);
+        ctx.stroke();
+
+        curY += foodTotalH + px(11);
+
+        // 5. Bottom Dual Cards: Hydration + Steps
+        const telW = (contentW - gap) / 2;
+        const telH = px(94);
+
+        const drawGoalCard = (x, title, sub, val, unit, isSteps) => {
+          const accent = isSteps ? C.amber : C.orange;
+          const borderCol = isSteps ? '#FCD34D' : '#FDBA74';
+          const gradStart = isSteps ? '#FFFBEB' : '#FFF7ED';
+          const gradEnd = isSteps ? '#FEF3C7' : '#FFEDD5';
+
+          roundRectPath(ctx, x, curY, telW, telH, px(14));
+          const tGrad = ctx.createLinearGradient(x, curY, x + telW, curY + telH);
+          tGrad.addColorStop(0, gradStart);
+          tGrad.addColorStop(1, gradEnd);
+          ctx.fillStyle = tGrad;
+          ctx.fill();
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = px(1.5);
+          ctx.stroke();
+
+          const icX = x + px(14);
+          const icY = curY + (telH - px(38)) / 2;
+          roundRectPath(ctx, icX, icY, px(38), px(38), px(10));
+          ctx.fillStyle = C.white;
+          ctx.fill();
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = px(1);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(icX + px(19), icY + px(19));
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = px(2);
+          ctx.beginPath();
+          if (!isSteps) {
+            ctx.moveTo(0, -px(8.5));
+            ctx.bezierCurveTo(px(6.5), -px(1), px(7.5), px(3.5), px(5.5), px(7));
+            ctx.arc(0, px(2.5), px(7), 0.2 * Math.PI, 0.8 * Math.PI, false);
+            ctx.bezierCurveTo(-px(7.5), px(3.5), -px(6.5), -px(1), 0, -px(8.5));
+          } else {
+            ctx.arc(-px(4), -px(4), px(4), Math.PI, 0, false);
+            ctx.lineTo(px(0.5), px(3.5));
+            ctx.arc(-px(2), px(3.5), px(2.2), 0, Math.PI, false);
+            ctx.closePath();
+            ctx.moveTo(px(4.5), px(1));
+            ctx.arc(px(5.5), px(2), px(3.2), Math.PI, 0, false);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = C.ink;
+          ctx.font = `800 ${px(19.5)}px ${fontFamily}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(title, icX + px(47), curY + px(22));
+
+          ctx.fillStyle = accent;
+          ctx.font = `700 ${px(10.5)}px ${fontFamily}`;
+          ctx.fillText(sub, icX + px(47), curY + px(50));
+
+          const vbW = px(96);
+          const vbH = px(48);
+          const vbX = x + telW - px(14) - px(34) - vbW;
+          const vbY = curY + (telH - vbH) / 2;
+
+          roundRectPath(ctx, vbX, vbY, vbW, vbH, px(9));
+          ctx.fillStyle = C.white;
+          ctx.fill();
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = px(1);
+          ctx.stroke();
+
+          ctx.fillStyle = C.ink;
+          ctx.font = `800 ${px(28)}px ${fontFamily}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(val || '', vbX + vbW / 2, vbY + vbH / 2 + px(0.5));
+
+          ctx.fillStyle = C.inkSec;
+          ctx.font = `800 ${px(17.5)}px ${fontFamily}`;
+          ctx.textAlign = 'right';
+          ctx.fillText(unit, x + telW - px(14), curY + telH / 2 + px(1));
+        };
+
+        drawGoalCard(padX, '每日建議飲水量', 'DAILY HYDRATION', state.water, 'c.c.', false);
+        drawGoalCard(padX + telW + gap, '每日走路步數', 'DAILY STEPS GOAL', state.steps, '步', true);
+
+        // 6. Warm Footer
+        const footY = H - px(18) - px(28);
+        ctx.strokeStyle = C.slotBorder;
+        ctx.lineWidth = px(1);
+        ctx.beginPath();
+        ctx.moveTo(padX, footY);
+        ctx.lineTo(padX + contentW, footY);
+        ctx.stroke();
+
+        ctx.fillStyle = C.inkSec;
+        ctx.font = `400 ${px(15)}px ${fontFamily}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(state.note || DEFAULT_NOTE, padX, footY + px(9));
+
+        const safeName = (state.student || '').trim().replace(/[\\/:*?"<>|]/g, '_') || '空白範本';
+        const fileName = `個人減脂飲食計畫_${safeName}.png`;
+        const dataUrl = canvas.toDataURL('image/png');
+
+        const triggerDownload = () => {
+          const a = document.createElement('a');
+          a.download = fileName;
+          a.href = dataUrl;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        };
+
+        const isMobileOrTouch = window.innerWidth <= 960 || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
+        if (isMobileOrTouch) {
+          const exportModal = document.getElementById('exportModal');
+          const exportModalImg = document.getElementById('exportModalImg');
+          const btnModalShare = document.getElementById('btnModalShare');
+          const btnModalDownload = document.getElementById('btnModalDownload');
+
+          exportModalImg.src = dataUrl;
+          exportModal.classList.add('open');
+
+          btnModalDownload.onclick = triggerDownload;
+          btnModalShare.onclick = async () => {
+            try {
+              const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+              if (blob && navigator.share) {
+                const file = new File([blob], fileName, { type: 'image/png' });
+                if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                  await navigator.share({
+                    files: [file],
+                    title: state.title || DEFAULT_TITLE
+                  });
+                  return;
+                }
+              }
+              triggerDownload();
+            } catch (err) {
+              if (err && err.name !== 'AbortError') {
+                triggerDownload();
+              }
+            }
+          };
+        } else {
+          triggerDownload();
+        }
+      }
+
+      initTables();
+      bindEvents();
+      syncInputsFromState();
+      renderPreview();
+      updatePreviewScale();
+      window.addEventListener('resize', updatePreviewScale);
+      window.addEventListener('afterprint', updatePreviewScale);
+    })();
+  </script>
+</body>
+</html>

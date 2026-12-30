@@ -26,6 +26,7 @@ import {
   type DiningFoodItem,
   type FavoriteMeal,
   type FoodItemEntry,
+  type GeneratedCard,
   type MealMode,
   type MealRecord,
   type UILevel,
@@ -34,7 +35,7 @@ import {
 import { formatDateDisplay, getCyclePhaseLabel, getNowTimeStr, getTodayStr } from './utils/calculations';
 import {
   renderBehaviorCard,
-  renderMealCard,
+  renderMealCards,
   renderWeeklySummaryCard,
 } from './utils/canvasCards';
 import {
@@ -100,14 +101,12 @@ export function App() {
   const [cardPreview, setCardPreview] = useState<{
     open: boolean;
     title: string;
-    imageUrl: string | null;
-    filename: string;
+    cards: GeneratedCard[];
     lastMeal?: MealRecord;
   }>({
     open: false,
     title: '',
-    imageUrl: null,
-    filename: 'calorie-system-card.png',
+    cards: [],
   });
 
   // 19-Step Onboarding Tour
@@ -227,12 +226,11 @@ export function App() {
   const handleSaveMealAndExport = async (meal: MealRecord) => {
     await saveMeal(meal);
     await loadRecords();
-    const dataUrl = await renderMealCard(meal);
+    const cards = await renderMealCards(meal);
     setCardPreview({
       open: true,
       title: `${meal.slot} 飲食紀錄卡`,
-      imageUrl: dataUrl,
-      filename: `calorie-system-meal-${meal.date}-${meal.slot}.png`,
+      cards,
       lastMeal: meal,
     });
   };
@@ -248,18 +246,23 @@ export function App() {
     setCardPreview({
       open: true,
       title: '每日行為指標紀錄卡',
-      imageUrl: dataUrl,
-      filename: `calorie-system-behavior-${record.date}.png`,
+      cards: [
+        {
+          id: `behavior-${record.date}`,
+          label: '行為指標卡',
+          dataUrl,
+          filename: `calorie-system-behavior-${record.date}.png`,
+        },
+      ],
     });
   };
 
   const handleExportMealCard = async (meal: MealRecord) => {
-    const dataUrl = await renderMealCard(meal);
+    const cards = await renderMealCards(meal);
     setCardPreview({
       open: true,
       title: `${meal.slot} 飲食紀錄卡`,
-      imageUrl: dataUrl,
-      filename: `calorie-system-meal-${meal.date}-${meal.slot}.png`,
+      cards,
       lastMeal: meal,
     });
   };
@@ -271,8 +274,14 @@ export function App() {
     setCardPreview({
       open: true,
       title: '每日行為指標紀錄卡',
-      imageUrl: dataUrl,
-      filename: `calorie-system-behavior-${behavior.date}.png`,
+      cards: [
+        {
+          id: `behavior-${behavior.date}`,
+          label: '行為指標卡',
+          dataUrl,
+          filename: `calorie-system-behavior-${behavior.date}.png`,
+        },
+      ],
     });
   };
 
@@ -286,8 +295,14 @@ export function App() {
     setCardPreview({
       open: true,
       title: '本週飲食與行為總結卡',
-      imageUrl: dataUrl,
-      filename: `calorie-system-weekly-${start}-${end}.png`,
+      cards: [
+        {
+          id: `weekly-${start}-${end}`,
+          label: '本週總結卡',
+          dataUrl,
+          filename: `calorie-system-weekly-${start}-${end}.png`,
+        },
+      ],
     });
   };
 
@@ -589,8 +604,7 @@ export function App() {
       <CardPreviewModal
         open={cardPreview.open}
         title={cardPreview.title}
-        imageUrl={cardPreview.imageUrl}
-        filename={cardPreview.filename}
+        cards={cardPreview.cards}
         onClose={() => setCardPreview((c) => ({ ...c, open: false }))}
         onEditBack={
           cardPreview.lastMeal

@@ -38,6 +38,7 @@ import {
   type NutritionCalcCategory,
 } from '../utils/calculations';
 import { compressImageFile } from '../utils/storage';
+import { NumericInput } from './NumericInput';
 
 interface MealEditorProps {
   initialMeal: MealRecord;
@@ -81,6 +82,7 @@ export const MealEditor: React.FC<MealEditorProps> = ({
   const [calcProtein, setCalcProtein] = useState('');
   const [calcFat, setCalcFat] = useState('');
   const [favSavedMsg, setFavSavedMsg] = useState('');
+  const [activePhotoIndex, setActivePhotoIndex] = useState<number>(0);
 
   const addPhotoInputRef = useRef<HTMLInputElement>(null);
   const lastAppliedSeq = useRef<number>(0);
@@ -369,57 +371,100 @@ export const MealEditor: React.FC<MealEditorProps> = ({
         {meal.photos.length > 0 ? (
           <>
             <div className="scroll-x-row" style={{ gap: 10 }}>
-              {meal.photos.map((p) => (
-                <div
-                  key={p.id}
-                  style={{
-                    position: 'relative',
-                    width: 112,
-                    flexShrink: 0,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 4,
-                  }}
-                >
-                  <img
-                    src={p.dataUrl}
-                    alt="餐點照片"
+              {meal.photos.map((p, pIdx) => {
+                const isSelected = activePhotoIndex === pIdx;
+                return (
+                  <div
+                    key={p.id}
                     style={{
+                      position: 'relative',
                       width: 112,
-                      height: 112,
-                      objectFit: 'cover',
-                      borderRadius: 10,
-                      border: '1px solid var(--border-hairline)',
-                      filter: `brightness(${p.brightness}%) contrast(${p.contrast}%)`,
+                      flexShrink: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 4,
                     }}
-                  />
-                  <div style={{ display: 'flex', gap: 4 }}>
+                  >
                     <button
                       type="button"
-                      className="pill-btn"
-                      style={{ minHeight: 30, fontSize: 'var(--text-micro)', flex: 1, padding: '0 6px' }}
-                      onClick={() => setEditingPhotoId(editingPhotoId === p.id ? null : p.id)}
+                      onClick={() => setActivePhotoIndex(pIdx)}
+                      style={{
+                        position: 'relative',
+                        padding: 0,
+                        border: isSelected ? '2.5px solid var(--accent-primary)' : '1px solid var(--border-hairline)',
+                        borderRadius: 10,
+                        overflow: 'hidden',
+                        background: 'transparent',
+                        cursor: 'pointer',
+                        width: 112,
+                        height: 112,
+                      }}
+                      aria-label={`選擇照片 ${pIdx + 1}`}
                     >
-                      <Sliders size={12} />
-                      調光
+                      <img
+                        src={p.dataUrl}
+                        alt={`餐點照片 ${pIdx + 1}`}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          display: 'block',
+                          filter: `brightness(${p.brightness}%) contrast(${p.contrast}%)`,
+                        }}
+                      />
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: 6,
+                          left: 6,
+                          padding: '2px 8px',
+                          borderRadius: 9999,
+                          fontSize: 11,
+                          fontWeight: 700,
+                          backgroundColor: isSelected ? 'var(--accent-primary)' : 'rgba(17, 24, 39, 0.72)',
+                          color: '#FFFFFF',
+                        }}
+                      >
+                        照片 {pIdx + 1}
+                      </span>
                     </button>
-                    <button
-                      type="button"
-                      className="pill-btn"
-                      style={{ minHeight: 30, padding: '0 8px', color: 'var(--status-danger)' }}
-                      onClick={() =>
-                        setMeal((prev) => ({
-                          ...prev,
-                          photos: prev.photos.filter((x) => x.id !== p.id),
-                        }))
-                      }
-                      aria-label="刪除照片"
-                    >
-                      <Trash2 size={12} />
-                    </button>
+                    <div style={{ display: 'flex', gap: 4 }}>
+                      <button
+                        type="button"
+                        className="pill-btn"
+                        style={{ minHeight: 30, fontSize: 'var(--text-micro)', flex: 1, padding: '0 6px' }}
+                        onClick={() => setEditingPhotoId(editingPhotoId === p.id ? null : p.id)}
+                      >
+                        <Sliders size={12} />
+                        調光
+                      </button>
+                      <button
+                        type="button"
+                        className="pill-btn"
+                        style={{ minHeight: 30, padding: '0 8px', color: 'var(--status-danger)' }}
+                        onClick={() => {
+                          setMeal((prev) => {
+                            const nextPhotos = prev.photos.filter((_, i) => i !== pIdx);
+                            const nextItems = prev.items.map((it) => {
+                              const cur = typeof it.photoIndex === 'number' ? it.photoIndex : 0;
+                              let nextIdx = cur;
+                              if (nextPhotos.length === 0) nextIdx = 0;
+                              else if (cur === pIdx) nextIdx = Math.max(0, Math.min(nextPhotos.length - 1, pIdx - 1));
+                              else if (cur > pIdx) nextIdx = cur - 1;
+                              return { ...it, photoIndex: nextIdx };
+                            });
+                            return { ...prev, photos: nextPhotos, items: nextItems };
+                          });
+                          setActivePhotoIndex((cur) => Math.max(0, cur >= pIdx && cur > 0 ? cur - 1 : cur));
+                        }}
+                        aria-label={`刪除照片 ${pIdx + 1}`}
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {editingPhotoId &&
@@ -492,7 +537,7 @@ export const MealEditor: React.FC<MealEditorProps> = ({
 
       {/* Date, Time, Slot */}
       <section className="paper-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 8, alignItems: 'center' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(0, 1fr) auto', gap: 6, alignItems: 'center' }}>
           <input
             type="date"
             className="field-input tabular-nums"
@@ -675,6 +720,30 @@ export const MealEditor: React.FC<MealEditorProps> = ({
               </div>
             </div>
 
+            {/* Multi-photo assignment selector */}
+            {meal.photos.length > 1 && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 'var(--text-micro)', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                  對應照片：
+                </span>
+                {meal.photos.map((p, pIdx) => {
+                  const assignedIdx = typeof item.photoIndex === 'number' ? item.photoIndex : 0;
+                  const isAssigned = assignedIdx === pIdx;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={`chip-pill ${isAssigned ? 'selected' : ''}`}
+                      style={{ minHeight: 32, padding: '2px 10px', fontSize: 'var(--text-micro)' }}
+                      onClick={() => updateItem(idx, (it) => ({ ...it, photoIndex: pIdx }))}
+                    >
+                      照片 {pIdx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {/* Name Input + Autocomplete */}
             <div style={{ position: 'relative' }}>
               <input
@@ -848,28 +917,22 @@ export const MealEditor: React.FC<MealEditorProps> = ({
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 'var(--text-micro)' }}>
                       <span style={{ color: 'var(--text-secondary)' }}>實際攝取 ({item.unit})</span>
-                      <input
-                        type="number"
-                        inputMode="decimal"
+                      <NumericInput
                         min={0}
-                        step={5}
                         className="field-input tabular-nums"
                         style={{ minHeight: 38, padding: '4px 8px' }}
                         value={item.amount}
-                        onChange={(e) => handleWeightAmountChange(idx, Number(e.target.value))}
+                        onChange={(num) => handleWeightAmountChange(idx, num)}
                       />
                     </label>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 'var(--text-micro)' }}>
                       <span style={{ color: 'var(--text-secondary)' }}>每份基準 ({item.unit}/份)</span>
-                      <input
-                        type="number"
-                        inputMode="decimal"
+                      <NumericInput
                         min={1}
-                        step={1}
                         className="field-input tabular-nums"
                         style={{ minHeight: 38, padding: '4px 8px' }}
                         value={effectiveRefWeight}
-                        onChange={(e) => handleRefWeightChange(idx, Number(e.target.value))}
+                        onChange={(num) => handleRefWeightChange(idx, num)}
                       />
                     </label>
                   </div>
@@ -955,17 +1018,15 @@ export const MealEditor: React.FC<MealEditorProps> = ({
                             >
                               −
                             </button>
-                            <input
-                              type="number"
-                              inputMode="decimal"
-                              step={0.25}
+                            <NumericInput
                               min={0}
                               className="stepper-input tabular-nums"
+                              aria-label={`${meta.label}份數`}
                               value={val}
-                              onChange={(e) => {
-                                const n = Math.max(0, Number(e.target.value) || 0);
+                              onChange={(n) => {
                                 updateItem(idx, (it) => ({
                                   ...it,
+                                  manualOverride: it.unit !== 'serving' ? true : it.manualOverride,
                                   tagPortions: { ...it.tagPortions, [tagKey]: n },
                                 }));
                               }}
@@ -1028,29 +1089,26 @@ export const MealEditor: React.FC<MealEditorProps> = ({
                       <option value="fats">油脂／堅果種子</option>
                     </select>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
                         placeholder="碳水 (g)"
                         className="field-input tabular-nums"
-                        value={calcCarbs}
-                        onChange={(e) => setCalcCarbs(e.target.value)}
+                        value={calcCarbs === '' ? null : Number(calcCarbs)}
+                        onNullableChange={(n) => setCalcCarbs(n === null ? '' : String(n))}
                       />
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
                         placeholder="蛋白質 (g)"
                         className="field-input tabular-nums"
-                        value={calcProtein}
-                        onChange={(e) => setCalcProtein(e.target.value)}
+                        value={calcProtein === '' ? null : Number(calcProtein)}
+                        onNullableChange={(n) => setCalcProtein(n === null ? '' : String(n))}
                       />
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
                         placeholder="脂肪 (g)"
                         className="field-input tabular-nums"
-                        value={calcFat}
-                        onChange={(e) => setCalcFat(e.target.value)}
+                        value={calcFat === '' ? null : Number(calcFat)}
+                        onNullableChange={(n) => setCalcFat(n === null ? '' : String(n))}
                       />
                     </div>
                     <button
@@ -1077,7 +1135,10 @@ export const MealEditor: React.FC<MealEditorProps> = ({
           onClick={() =>
             setMeal((prev) => ({
               ...prev,
-              items: [...prev.items, createEmptyFoodItem()],
+              items: [
+                ...prev.items,
+                { ...createEmptyFoodItem(), photoIndex: activePhotoIndex },
+              ],
             }))
           }
         >
